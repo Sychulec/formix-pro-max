@@ -124,103 +124,32 @@
     .theme-switcher { display: flex; gap: 6px; }
     .theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #fff; cursor: pointer; box-shadow: 0 0 8px #000; }
 
-    /* KARTA AGENTA AI Z WYSTAJĄCYM ROBOTEM */
-    .ai-card {
-      position: relative;
-      background: linear-gradient(180deg, rgba(16, 22, 18, 0.96), rgba(8, 11, 14, 0.98));
-      border: 1.5px solid var(--neon);
-      box-shadow: 0 0 22px var(--neon-glow);
-      border-radius: 18px;
-      padding: 12px 12px 12px;
-      margin-bottom: 12px;
-    }
-    .ai-top { display: flex; align-items: flex-end; min-height: 98px; margin-bottom: 10px; }
-    .ai-avatar-pop {
-      position: absolute;
-      left: -4px;
-      top: -26px;
-      width: 132px;
-      height: 138px;
-      object-fit: contain;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
-      z-index: 3;
-    }
-    .ai-bubble {
-      margin-left: 118px;
-      flex: 1;
-      background: rgba(10, 14, 18, 0.9);
-      border: 1px solid var(--neon-border);
-      border-radius: 14px;
-      padding: 9px 11px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: #f8fafc;
-      position: relative;
-      z-index: 2;
-    }
-    .ai-input-bar { display: flex; gap: 8px; align-items: center; position: relative; z-index: 4; }
-    .ai-input-bar input {
-      margin-top: 0; border-radius: 22px; padding: 9px 14px; font-size: 12.5px;
-      background: rgba(5, 8, 12, 0.95); border: 1px solid rgba(255,255,255,0.2);
-    }
-    .ai-send {
-      background: var(--neon); color: var(--btn-txt); border: none; border-radius: 50%;
-      width: 36px; height: 36px; font-weight: 900; font-size: 15px; cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 0 12px var(--neon-glow);
-    }
-    .ai-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
-    .ai-chip {
-      background: rgba(8, 12, 16, 0.9); border: 1px solid var(--neon); color: #fff;
-      font-size: 10.5px; font-weight: 700; padding: 6px 4px; border-radius: 18px;
-      text-align: center; white-space: nowrap; cursor: pointer;
-    }
-    /* 4 KAFELKI 1:1 JAK NA WZORCU */
-    .tiles-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .nav-tile {
-      position: relative;
-      background: linear-gradient(135deg, rgba(22, 28, 36, 0.96), rgba(8, 11, 15, 0.99));
-      border: 1.5px solid var(--neon-border);
-      box-shadow: 0 0 16px var(--neon-glow);
-      border-radius: 16px;
-      padding: 11px 10px;
-      height: 118px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-    }
-    .nav-tile:active { transform: scale(0.97); }
-    .tile-img {
-      position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 112px;
-      height: 92px;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .tile-head { position: relative; z-index: 2; }
-    .tile-name {
-      font-size: 15px;
-      font-weight: 900;
-      font-style: italic;
-      color: #fff;
-      letter-spacing: 0.4px;
-      text-shadow: 0 2px 6px #000;
-    }
-    .tile-desc {
-      font-size: 10.5px;
-      color: #e2e8f0;
-      max-width: 56%;
-      line-height: 1.25;
-      margin-top: 4px;
-      text-shadow: 0 1px 4px #000;
-    }
-    .tile-arrow { position: relative; z-index: 2; color: var(--neon); font-weight: 900; font-size: 15px; }
+    
+      <div class="tiles-2x2">
+        <button type="button" class="nav-tile" onclick="tab('work')">
+          <div class="tile-name">TRENING</div>
+          <span class="tile-arrow">»</span>
+          <svg class="tile-bg-ico" viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+        </button>
+
+        <button type="button" class="nav-tile" onclick="tab('diet')">
+          <div class="tile-name">DIETA</div>
+          <span class="tile-arrow">»</span>
+          <svg class="tile-bg-ico" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-1.01 2.97 1.07.08 2.16-.53 2.83-1.34z"/></svg>
+        </button>
+
+        <button type="button" class="nav-tile" onclick="tab('tech')">
+          <div class="tile-name">TECHNIKA</div>
+          <span class="tile-arrow">»</span>
+          <svg class="tile-bg-ico" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
+        </button>
+
+        <button type="button" class="nav-tile" onclick="tab('check')">
+          <div class="tile-name">POSTĘPY</div>
+          <span class="tile-arrow">»</span>
+          <svg class="tile-bg-ico" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+        </button>
+      </div>
 
     /* 4 PIERŚCIENIE WSKAŹNIKÓW Z IKONKAMI SVG */
     .rings-box {
