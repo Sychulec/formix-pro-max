@@ -1,5 +1,6 @@
 (function () {
-    const NAFFY_OFFER_URL = "https://" + ["www.naffy", "io"].join(".") + "/mocopwppl/formixapppl-yyr";
+    const NAFFY_OFFER_URL = "https://www.naffy.io/mocopwppl/formixapppl-yyr";
+
 
 
   function safeEnsureClient() {
