@@ -77,13 +77,27 @@ async function loadDatabases() {
       fetch("products.json")
     ]);
     DB.rules = await rulesRes.json();
-    DB.exercises = await exRes.json();
-    DB.products = await prodRes.json();
+    const rawEx = await exRes.json();
+    const rawProd = await prodRes.json();
+
+    DB.exercises = Array.isArray(rawEx)
+      ? rawEx
+      : Array.isArray(rawEx.exercises)
+      ? rawEx.exercises
+      : Object.values(rawEx).flat().filter((x) => x && typeof x === "object");
+
+    DB.products = Array.isArray(rawProd)
+      ? rawProd
+      : Array.isArray(rawProd.products)
+      ? rawProd.products
+      : Object.values(rawProd).flat().filter((x) => x && typeof x === "object");
+
     renderTechniqueAtlas();
   } catch (err) {
     console.error("Błąd ładowania baz JSON:", err);
   }
 }
+
 
 function checkVipAccess() {
   const gate = document.getElementById("vip-gate");
