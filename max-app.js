@@ -1,5 +1,4 @@
 const API_URL = "https://" + ["formix-ai-api", "mocop", "workers", "dev"].join(".");
-
 const STORAGE_KEY = "formix_pro_max_state_v1";
 
 let DB = {
@@ -29,7 +28,6 @@ let state = {
   chatHistory: []
 };
 
-// --- INICJALIZACJA APLIKACJI ---
 document.addEventListener("DOMContentLoaded", async () => {
   loadState();
   await loadDatabases();
@@ -87,7 +85,6 @@ async function loadDatabases() {
   }
 }
 
-// --- BRAMKA VIP (MAX-XXXX-YYYY) ---
 function checkVipAccess() {
   const gate = document.getElementById("vip-gate");
   const cockpit = document.getElementById("app-cockpit");
@@ -108,6 +105,7 @@ function checkVipAccess() {
       startInitialInterview();
     } else {
       renderChatHistory();
+      renderQuickChips(null);
     }
   } else {
     gate.classList.remove("hidden");
@@ -152,14 +150,13 @@ async function activateVipCode() {
       errBox.textContent = data.message || "Nieprawidłowy klucz lub kod użyty na innym urządzeniu.";
     }
   } catch (e) {
-    errBox.textContent = "Błąd połączenia z serwerem autoryzacji. Spróbuj ponownie.";
+    errBox.textContent = "Błąd połączenia z serwerem: " + (e.message || e);
   } finally {
     btn.disabled = false;
     btn.textContent = "AKTYWUJ DOSTĘP PRO MAX";
   }
 }
 
-// --- ZDARZENIA INTERFEJSU ---
 function setupUIEvents() {
   document.getElementById("vip-activate-btn").addEventListener("click", activateVipCode);
   document.getElementById("vip-code-input").addEventListener("keypress", (e) => {
@@ -179,15 +176,6 @@ function setupUIEvents() {
     }
   });
 
-  // Szybkie podpowiedzi (chipy)
-  document.querySelectorAll("#ai-quick-chips .chip-btn").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const prompt = chip.getAttribute("data-prompt");
-      handleUserSend(prompt);
-    });
-  });
-
-  // Przełączanie 4 kafelków
   document.querySelectorAll(".module-tile").forEach((tile) => {
     tile.addEventListener("click", () => {
       const targetId = tile.getAttribute("data-panel");
@@ -205,7 +193,6 @@ function setupUIEvents() {
     });
   });
 
-  // Przyciski zamykania paneli
   document.querySelectorAll(".close-panel").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.getAttribute("data-close");
@@ -214,83 +201,6 @@ function setupUIEvents() {
     });
   });
 }
-
-// --- WYWIAD POCZĄTKOWY I KOMUNIKACJA Z AGENTEM AI ---
-function startInitialInterview() {
-  const welcomeMsg =
-    "Witaj w FORMIX PRO MAX. Jestem Twoim osobistym Agentem AI. " +
-    "Aby zbudować Twój plan treningowy, dietę i cel nawodnienia, podaj mi w jednej wiadomości:\n" +
-    "1. Płeć (ONA / ON), wiek, wagę i wzrost\n" +
-    "2. Główny cel (siła i masa / rzeźba / pośladki i wysmuklenie)\n" +
-    "3. Ile dni w tygodniu trenujesz i jaki masz sprzęt (siłownia / dom ze sprzętem / bez sprzętu)\n" +
-    "4. Ewentualne kontuzje oraz czego nie jesz.";
-
-  appendChatMessage("ai", welcomeMsg);
-}
-
-function appendChatMessage(role, text) {
-  state.chatHistory.push({ role, text });
-  if (state.chatHistory.length > 30) {
-    state.chatHistory = state.chatHistory.slice(-30);
-  }
-  saveState();
-  renderChatHistory();
-}
-
-function renderChatHistory() {
-  const win = document.getElementById("ai-chat-window");
-  win.innerHTML = "";
-  state.chatHistory.forEach((m) => {
-    const div = document.createElement("div");
-    div.className = `msg ${m.role === "user" ? "msg-user" : "msg-ai"}`;
-    div.style.whiteSpace = "pre-line";
-    div.textContent = m.text;
-    win.appendChild(div);
-  });
-  win.scrollTop = win.scrollHeight;
-}
-
-async function handleUserSend(customText = null) {
-  const input = document.getElementById("ai-user-input");
-  const text = (customText || input.value).trim();
-  if (!text) return;
-
-  if (!customText) input.value = "";
-  appendChatMessage("user", text);
-
-  // Tymczasowy komunikat myślenia AI
-  const win = document.getElementById("ai-chat-window");
-  const loadingDiv = document.createElement("div");
-  loadingDiv.className = "msg msg-ai";
-  loadingDiv.id = "ai-typing-indicator";
-  loadingDiv.textContent = "Analizuję Twoje dane i bazy FORMIX...";
-  win.appendChild(loadingDiv);
-  win.scrollTop = win.scrollHeight;
-
-  try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "chat_max",
-        code: state.vipCode,
-        deviceId: state.deviceId,
-        message: text,
-        chatHistory: state.chatHistory.slice(-10),
-        userState: {
-          profile: state.profile,
-          plan: state.plan,
-          diet: state.diet,
-          logs: state.logs
-        },
-        databases: {
-          rules: DB.rules,
-          exercises: DB.exercises.map((e) => ({
-            id: e.id,
-            name: e.name,
-            muscle: e.muscle || e.category,
-            equipment: e.equipment
-// --- WYWIAD POCZĄTKOWY (1 PYTANIE NA RAZ + WARIANTY ODPOWIEDZI) ---
 function startInitialInterview() {
   const welcomeMsg =
     "Witaj w FORMIX PRO MAX. Zbuduję Twój indywidualny plan treningowy i dietę krok po kroku.\n\n" +
@@ -417,10 +327,9 @@ async function handleUserSend(customText = null) {
   } catch (err) {
     const indicator = document.getElementById("ai-typing-indicator");
     if (indicator) indicator.remove();
-    appendChatMessage("ai", "Wystąpił chwilowy problem z połączeniem. Spróbuj ponownie.");
+    appendChatMessage("ai", "Błąd połączenia: " + (err && err.message ? err.message : String(err)));
   }
 }
-
 
 function applyAgentStateUpdate(upd) {
   if (upd.profile) state.profile = { ...state.profile, ...upd.profile };
@@ -449,7 +358,6 @@ function applyAgentStateUpdate(upd) {
   updateRings();
 }
 
-// --- RENDEROWANIE 4 PANELI ---
 function renderAllPanels() {
   renderTrainingPanel();
   renderDietPanel();
@@ -484,7 +392,6 @@ function renderTrainingPanel() {
   box.innerHTML = `<div id="live-session-container"></div>` + html;
 }
 
-// --- TRYB LIVE SESJA ZE STOPEREM PRZERW ---
 let liveTimerInterval = null;
 
 window.startLiveSession = function (dayIndex) {
@@ -633,7 +540,6 @@ function renderProgressPanel() {
   `;
 }
 
-// --- AKTUALIZACJA 4 PIERŚCIENI NA ŻYWO ---
 function updateRings() {
   const targetKcal = (state.diet && state.diet.targetKcal) || 2200;
   const targetWater = (state.diet && state.diet.targetWaterMl) || 2500;
