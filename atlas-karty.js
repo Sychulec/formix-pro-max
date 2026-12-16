@@ -1,6 +1,7 @@
 (function () {
-  const GITHUB_API_KARTY = "https://github.com";
-  const RAW_BASE = "https://githubusercontent.com";
+    const GITHUB_API_KARTY = ["https://api.github", "com/repos/Sychulec/formix/contents/karty"].join(".");
+  const RAW_BASE = ["https://raw.githubusercontent", "com/Sychulec/formix/main/karty/"].join(".");
+
   let cachedFiles = null;
 
   function norm(str) {
