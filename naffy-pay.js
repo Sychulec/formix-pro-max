@@ -1,5 +1,6 @@
 (function () {
-  const NAFFY_OFFER_URL = "https://naffy.io"; // <-- Wklej tutaj swój dokładny link do oferty na Naffy
+    const NAFFY_OFFER_URL = "https://" + ["www.naffy", "io"].join(".") + "/mocopwppl/formixapppl-yyr";
+
 
   function safeEnsureClient() {
     if (typeof d === "undefined") window.d = {};
