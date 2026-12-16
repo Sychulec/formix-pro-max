@@ -1,14 +1,10 @@
 (function () {
-  const NAFFY_OFFER_URL = ["https://www.naffy", "io"].join(".");
+  const NAFFY_OFFER_URL = "https://naffy.io"; // <-- Wklej tutaj swój dokładny link do oferty na Naffy
 
   function safeEnsureClient() {
     if (typeof d === "undefined") window.d = {};
-    if (!d.clientId) {
-      d.clientId = "FORMIX-" + Math.floor(100000 + Math.random() * 900000);
-    }
-    if (!d.trialStart) {
-      d.trialStart = new Date().toISOString().slice(0, 10);
-    }
+    if (!d.clientId) d.clientId = "FORMIX-" + Math.floor(100000 + Math.random() * 900000);
+    if (!d.trialStart) d.trialStart = new Date().toISOString().slice(0, 10);
     try { localStorage.setItem("fx_neon", JSON.stringify(d)); } catch (e) {}
   }
 
@@ -25,12 +21,7 @@
       const res = await fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: actionType,
-          code: code,
-          deviceId: d.clientId,
-          clientId: d.clientId
-        })
+        body: JSON.stringify({ action: actionType, code: code, deviceId: d.clientId, clientId: d.clientId })
       });
       return await res.json();
     } catch (e) {
@@ -58,17 +49,9 @@
     }
 
     const btn = document.getElementById("btn-unlock-pro");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Sprawdzanie...";
-    }
-
+    if (btn) { btn.disabled = true; btn.textContent = "Sprawdzanie..."; }
     const res = await verifyCodeWithWorker(code);
-
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "Aktywuj";
-    }
+    if (btn) { btn.disabled = false; btn.textContent = "Aktywuj"; }
 
     if (res && (res.valid || res.ok)) {
       d.pro = true;
@@ -99,10 +82,10 @@
     if (!box) {
       box = document.createElement("div");
       box.id = "fx-client-panel";
-      box.style.cssText =
-        "margin-bottom:10px;padding:12px;border-radius:12px;background:var(--neon-dim);border:1px solid var(--neon-border);font-size:12px;";
       setSec.insertBefore(box, setSec.firstChild);
     }
+    box.style.cssText =
+      "margin-bottom:10px;padding:12px;border-radius:12px;background:var(--neon-dim);border:1px solid var(--neon-border);font-size:12px;";
 
     box.innerHTML =
       `<div class="row"><span>Numer Klienta: <b class="grn">${d.clientId}</b></span><b class="grn">${statusShort}</b></div>` +
@@ -111,7 +94,7 @@
     if (!d.pro) {
       box.innerHTML +=
         `<a href="${NAFFY_OFFER_URL}" target="_blank" rel="noopener" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">` +
-        `KUP DOSTĘP PRO MAX (30 DNI)</a>` +
+        `KUP DOSTĘP PRO MAX (30 DNI) →</a>` +
         `<div class="row" style="gap:6px;margin-top:8px;">` +
         `<input id="pro-code" type="text" placeholder="Wpisz kod MAX-XXXX-YYYY" style="margin:0;font-size:12px;padding:9px;" />` +
         `<button id="btn-unlock-pro" type="button" class="btn" style="width:auto;padding:9px 14px;font-size:11px;" onclick="unlockPro()">Aktywuj</button>` +
@@ -131,7 +114,7 @@
         `<div class="box" style="max-width:400px;margin:0 auto;text-align:center;border:1.5px solid var(--neon);">` +
         `<b class="grn" style="font-size:17px;">7-DNIOWY TEST ZAKOŃCZONY</b>` +
         `<p class="sub" style="margin:8px 0 12px;line-height:1.45;">Twój indywidualny plan, ciężary i historia są bezpiecznie zapisane dla <b>${d.clientId}</b>. Odblokuj pełny dostęp PRO MAX na 30 dni:</p>` +
-        `<a href="${NAFFY_OFFER_URL}" target="_blank" rel="noopener" class="btn" style="display:block;text-decoration:none;margin-bottom:10px;">KUP KOD DOSTĘPU NA NAFFY</a>` +
+        `<a href="${NAFFY_OFFER_URL}" target="_blank" rel="noopener" class="btn" style="display:block;text-decoration:none;margin-bottom:10px;">KUP KOD DOSTĘPU NA NAFFY →</a>` +
         `<input id="pro-code" type="text" placeholder="MAX-XXXX-YYYY" style="text-align:center;margin-bottom:10px;" />` +
         `<button id="btn-unlock-pro" type="button" class="btn2" style="width:100%;border-color:var(--neon);color:var(--neon);" onclick="unlockPro()">ODBLOKUJ KODEM ✓</button>` +
         `</div>`;
@@ -140,9 +123,6 @@
     pw.style.display = "flex";
   };
 
-  document.addEventListener("DOMContentLoaded", () => {
-    window.renderClientBox();
-    window.checkPaywall();
-  });
-  setTimeout(window.renderClientBox, 250);
+  window.renderClientBox();
+  window.checkPaywall();
 })();
