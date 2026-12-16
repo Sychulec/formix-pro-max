@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FORMIX PRO MAX — Elitarny Algorytm Formy AI</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="style-max.css" />
+</head>
+<body>
+
+  <!-- 1. BRAMKA VIP NA STARCIE (100% PŁATNY DOSTĘP MAX-XXXX-YYYY) -->
+  <section id="vip-gate">
+    <div class="vip-box">
+      <div class="vip-badge">ELITE ACCESS • 30 DNI</div>
+      <h1>FORMIX <span>PRO MAX</span></h1>
+      <p class="vip-desc">
+        Wprowadź swój indywidualny klucz aktywacyjny <strong>MAX</strong>, aby uruchomić osobistego Agenta AI, plan treningowy i dietę.
+      </p>
+      <input 
+        type="text" 
+        id="vip-code-input" 
+        class="vip-input" 
+        placeholder="MAX-XXXX-YYYY" 
+        maxlength="14" 
+        autocomplete="off" 
+      />
+      <button id="vip-activate-btn" class="btn-crimson">AKTYWUJ DOSTĘP PRO MAX</button>
+      <div id="vip-error-msg" class="vip-error"></div>
+      <div class="vip-footer">
+        Nie masz jeszcze klucza? <a href="https://naffy.io" target="_blank" rel="noopener">Kup dostęp (59 zł / 30 dni)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GŁÓWNY KOKPIT (SINGLE-SCREEN COCKPIT) -->
+  <main id="app-cockpit" class="hidden">
+    
+    <!-- Pasek górny -->
+    <header class="top-bar">
+      <div class="brand-title">FORMIX <span>PRO MAX</span></div>
+      <div id="days-left-badge" class="status-pill">VIP • 30 DNI</div>
+    </header>
+
+    <!-- Panel Agenta FORMIX AI (zawsze widoczny u góry) -->
+    <section class="ai-agent-card">
+      <div class="ai-header">
+        <div class="ai-name">
+          <span class="ai-dot"></span>
+          <span>AGENT FORMIX AI</span>
+        </div>
+        <button id="reset-interview-btn" class="chip-btn" title="Nowy wywiad AI">Nowy wywiad</button>
+      </div>
+
+      <div id="ai-chat-window" class="ai-chat-window">
+        <!-- Wiadomości generowane dynamicznie przez max-app.js -->
+      </div>
+
+      <!-- Szybkie podpowiedzi komend -->
+      <div class="ai-quick-actions" id="ai-quick-chips">
+        <button class="chip-btn" data-prompt="Trening dzisiaj">▶ Live Sesja</button>
+        <button class="chip-btn" data-prompt="Wypiłem 500 ml wody">+500 ml wody</button>
+        <button class="chip-btn" data-prompt="Spałem dziś 7.5 godziny">Zapisz sen</button>
+        <button class="chip-btn" data-prompt="Pokaż mój dzisiejszy jadłospis">Jadłospis</button>
+      </div>
+
+      <div class="ai-input-row">
+        <input 
+          type="text" 
+          id="ai-user-input" 
+          placeholder="Napisz do Agenta (np. zjadłem 200g kurczaka i ryż)..." 
+          autocomplete="off" 
+        />
+        <button id="ai-send-btn" class="btn-send">WYŚLIJ</button>
+      </div>
+    </section>
+    <!-- 4 Kafelki Modułów (pośrodku ekranu) -->
+    <section class="tiles-grid">
+      <button class="module-tile" data-panel="panel-training">
+        <span class="tile-icon">🏋️</span>
+        <span class="tile-title">TRENING</span>
+        <span class="tile-sub">Twój plan i Live Sesja</span>
+      </button>
+
+      <button class="module-tile" data-panel="panel-diet">
+        <span class="tile-icon">🥩</span>
+        <span class="tile-title">DIETA</span>
+        <span class="tile-sub">Makroskładniki i posiłki</span>
+      </button>
+
+      <button class="module-tile" data-panel="panel-technique">
+        <span class="tile-icon">🎯</span>
+        <span class="tile-title">TECHNIKA</span>
+        <span class="tile-sub">Atlas ćwiczeń i wskazówki</span>
+      </button>
+
+      <button class="module-tile" data-panel="panel-progress">
+        <span class="tile-icon">📈</span>
+        <span class="tile-title">POSTĘPY</span>
+        <span class="tile-sub">Historia, waga i regeneracja</span>
+      </button>
+    </section>
+
+    <!-- Rozwijane Panele Pod Kafelkami -->
+    <section id="panel-training" class="panel-drawer hidden">
+      <div class="panel-header">
+        <h2>🏋️ PLAN TRENINGOWY & LIVE SESJA</h2>
+        <button class="close-panel" data-close="panel-training">✕</button>
+      </div>
+      <div id="training-content">
+        <div class="data-card">
+          <p>Ukończ wywiad z Agentem <strong>FORMIX AI</strong> u góry, aby wygenerować swój spersonalizowany plan treningowy.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-diet" class="panel-drawer hidden">
+      <div class="panel-header">
+        <h2>🥩 PLAN ŻYWIENIOWY & MAKRO</h2>
+        <button class="close-panel" data-close="panel-diet">✕</button>
+      </div>
+      <div id="diet-content">
+        <div class="data-card">
+          <p>Twój bilans kaloryczny oraz jadłospis pojawią się tutaj po zakończeniu wywiadu z Agentem AI.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-technique" class="panel-drawer hidden">
+      <div class="panel-header">
+        <h2>🎯 ATLAS TECHNIKI (BAZA PRO MAX)</h2>
+        <button class="close-panel" data-close="panel-technique">✕</button>
+      </div>
+      <div id="technique-content">
+        <div class="data-card">
+          <p>Ładowanie bazy ćwiczeń z pliku <code>exercises.json</code>...</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-progress" class="panel-drawer hidden">
+      <div class="panel-header">
+        <h2>📈 DZIENNIK POSTĘPÓW I REGENERACJI</h2>
+        <button class="close-panel" data-close="panel-progress">✕</button>
+      </div>
+      <div id="progress-content">
+        <div class="data-card">
+          <p>Agent AI automatycznie zapisuje tutaj Twoje ukończone treningi, wagę, nawodnienie i sen.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3. DOLNE PIERŚCIENIE WSKAŹNIKÓW (NA ŻYWO) -->
+  <footer id="rings-dock" class="rings-dock hidden">
+    <div class="rings-container">
+      <div class="ring-item">
+        <div id="ring-training" class="ring-circle" style="--pct: 0" data-val="0%"></div>
+        <span class="ring-label">Trening</span>
+      </div>
+      <div class="ring-item">
+        <div id="ring-calories" class="ring-circle gold" style="--pct: 0" data-val="0 kcal"></div>
+        <span class="ring-label">Kalorie</span>
+      </div>
+      <div class="ring-item">
+        <div id="ring-water" class="ring-circle" style="--pct: 0" data-val="0.0 L"></div>
+        <span class="ring-label">Woda</span>
+      </div>
+      <div class="ring-item">
+        <div id="ring-sleep" class="ring-circle gold" style="--pct: 0" data-val="0.0 h"></div>
+        <span class="ring-label">Sen</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="max-app.js"></script>
+</body>
+</html>
