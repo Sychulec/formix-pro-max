@@ -98,7 +98,6 @@ async function loadDatabases() {
   }
 }
 
-
 function checkVipAccess() {
   const gate = document.getElementById("vip-gate");
   const cockpit = document.getElementById("app-cockpit");
@@ -127,7 +126,6 @@ function checkVipAccess() {
     dock.classList.add("hidden");
   }
 }
-
 async function activateVipCode() {
   const input = document.getElementById("vip-code-input");
   const errBox = document.getElementById("vip-error-msg");
@@ -183,7 +181,7 @@ function setupUIEvents() {
   });
 
   document.getElementById("reset-interview-btn").addEventListener("click", () => {
-    if (confirm("Rozpocząć nowy wywiad z Agentem AI i przebudować plan?")) {
+    if (confirm("Rozpocząć nowy wywiad i przebudować plan?")) {
       state.chatHistory = [];
       saveState();
       startInitialInterview();
@@ -215,13 +213,21 @@ function setupUIEvents() {
     });
   });
 }
-function startInitialInterview() {
-  const welcomeMsg =
-    "Witaj w FORMIX PRO MAX. Zbuduję Twój indywidualny plan treningowy i dietę krok po kroku.\n\n" +
-    "Pytanie 1: Dla kogo przygotowujemy plan?";
 
-  appendChatMessage("ai", welcomeMsg);
-  renderQuickChips(["ONA", "ON"]);
+const INTERVIEW_STEPS = [
+  { key: "gender", q: "Krok 1/6: Wybierz płeć:", options: ["ONA", "ON"] },
+  { key: "age", q: "Krok 2/6: Podaj swój wiek (np. 30):", options: ["24", "30", "38", "45"] },
+  { key: "weight", q: "Krok 3/6: Podaj aktualną wagę w kg (np. 75):", options: ["58", "68", "78", "88", "98"] },
+  { key: "height", q: "Krok 4/6: Podaj wzrost w cm (np. 176):", options: ["164", "172", "180", "188"] },
+  { key: "goal", q: "Krok 5/6: Wybierz główny cel:", options: ["Siła i masa", "Redukcja i rzeźba", "Pośladki i wysmuklenie"] },
+  { key: "days", q: "Krok 6/6: Ile dni w tygodniu trenujesz i na jakim sprzęcie?", options: ["3 dni • Siłownia", "4 dni • Siłownia", "3 dni • Dom / Hantle", "3 dni • Bez sprzętu"] }
+];
+
+function startInitialInterview() {
+  state.profile = { _step: 0 };
+  saveState();
+  appendChatMessage("ai", "Witaj w FORMIX PRO MAX. Wypełnij szybki wywiad (6 kliknięć), a algorytm od razu ułoży Twój plan i makro.\n\n" + INTERVIEW_STEPS[0].q);
+  renderQuickChips(INTERVIEW_STEPS[0].options);
 }
 
 function renderQuickChips(options) {
@@ -231,7 +237,7 @@ function renderQuickChips(options) {
   const list =
     Array.isArray(options) && options.length > 0
       ? options
-      : ["▶ Live Sesja", "+500 ml wody", "Zapisz sen", "Jadłospis"];
+      : ["▶ Live Sesja", "+500 ml wody", "Zapisz sen 8h", "Zjadłem 500 kcal"];
 
   container.innerHTML = list
     .map(
@@ -250,9 +256,7 @@ function renderQuickChips(options) {
 
 function appendChatMessage(role, text) {
   state.chatHistory.push({ role, text });
-  if (state.chatHistory.length > 30) {
-    state.chatHistory = state.chatHistory.slice(-30);
-  }
+  if (state.chatHistory.length > 30) state.chatHistory = state.chatHistory.slice(-30);
   saveState();
   renderChatHistory();
 }
@@ -269,6 +273,71 @@ function renderChatHistory() {
   });
   win.scrollTop = win.scrollHeight;
 }
+function buildLocalPlanAndDiet(prof) {
+  const isWoman = String(prof.gender || "").toUpperCase().includes("ONA");
+  const age = parseInt(prof.age, 10) || 30;
+  const weight = parseFloat(String(prof.weight).replace(",", ".")) || (isWoman ? 62 : 80);
+  const height = parseInt(prof.height, 10) || (isWoman ? 168 : 180);
+  const goalStr = String(prof.goal || "");
+  const daysStr = String(prof.days || "3");
+  const numDays = daysStr.includes("4") ? 4 : daysStr.includes("5") ? 5 : 3;
+
+  const bmr = isWoman
+    ? 10 * weight + 6.25 * height - 5 * age - 161
+    : 10 * weight + 6.25 * height - 5 * age + 5;
+  let targetKcal = Math.round(bmr * 1.45);
+  if (goalStr.toLowerCase().includes("reduk") || goalStr.toLowerCase().includes("wysmuk")) {
+    targetKcal -= 350;
+  } else if (goalStr.toLowerCase().includes("masa") || goalStr.toLowerCase().includes("siła")) {
+    targetKcal += 250;
+  }
+  const targetWaterMl = Math.round(weight * 35);
+
+  const allEx = Array.isArray(DB.exercises) && DB.exercises.length > 0 ? DB.exercises : [
+    { name: "Przysiady ze sztangą / hantlami", sets: 4, reps: "8-10", rest: 90 },
+    { name: "Wyciskanie hantli na ławce", sets: 3, reps: "10-12", rest: 90 },
+    { name: "Wiosłowanie hantlem w opadzie", sets: 3, reps: "10-12", rest: 90 },
+    { name: "Hip Thrust (wypychanie bioder)", sets: 4, reps: "10-12", rest: 90 },
+    { name: "Plank (deska)", sets: 3, reps: "45s", rest: 60 }
+  ];
+
+  const days = [];
+  for (let d = 0; d < numDays; d++) {
+    const sliceStart = (d * 4) % Math.max(1, allEx.length);
+    const chosen = [];
+    for (let k = 0; k < Math.min(5, allEx.length); k++) {
+      const item = allEx[(sliceStart + k) % allEx.length];
+      chosen.push({
+        name: item.name,
+        sets: isWoman && goalStr.toLowerCase().includes("poślad") ? 4 : 3,
+        reps: goalStr.toLowerCase().includes("siła") ? "6-8" : "10-12",
+        rest: 90
+      });
+    }
+    days.push({
+      dayName: `Trening ${d + 1} (${daysStr})`,
+      exercises: chosen
+    });
+  }
+
+  const mealKcal = Math.round(targetKcal / 4);
+  const pGrams = Math.round((targetKcal * 0.28) / 4 / 4);
+  const fGrams = Math.round((targetKcal * 0.27) / 9 / 4);
+  const cGrams = Math.round((targetKcal * 0.45) / 4 / 4);
+
+  const meals = [
+    { name: "Posiłek 1 — Śniadanie białkowo-węglowodanowe", description: "Płatki owsiane, jaja kurze / skyr naturalny, owoce jagodowe i orzechy.", kcal: mealKcal, protein: pGrams, fat: fGrams, carbs: cGrams },
+    { name: "Posiłek 2 — Obiad główny", description: "Pierś z kurczaka lub indyka, ryż basmati / ziemniaki, warzywa i oliwa z oliwek.", kcal: mealKcal, protein: pGrams, fat: fGrams, carbs: cGrams },
+    { name: "Posiłek 3 — Posiłek okołotreningowy", description: "Makaron pełnoziarnisty lub wafle ryżowe, chudy twaróg / odżywka białkowa i banan.", kcal: mealKcal, protein: pGrams, fat: fGrams, carbs: cGrams },
+    { name: "Posiłek 4 — Kolacja regeneracyjna", description: "Łosoś lub dorsz / serek wiejski, chleb żytni na zakwasie i świeże warzywa.", kcal: mealKcal, protein: pGrams, fat: fGrams, carbs: cGrams }
+  ];
+
+  state.plan = { days };
+  state.diet = { targetKcal, targetWaterMl, meals };
+  saveState();
+  renderAllPanels();
+  updateRings();
+}
 
 async function handleUserSend(customText = null) {
   const input = document.getElementById("ai-user-input");
@@ -278,11 +347,65 @@ async function handleUserSend(customText = null) {
   if (!customText) input.value = "";
   appendChatMessage("user", text);
 
+  if (state.profile && typeof state.profile._step === "number" && state.profile._step < INTERVIEW_STEPS.length) {
+    const idx = state.profile._step;
+    state.profile[INTERVIEW_STEPS[idx].key] = text;
+    state.profile._step = idx + 1;
+    saveState();
+
+    if (state.profile._step < INTERVIEW_STEPS.length) {
+      const nextStep = INTERVIEW_STEPS[state.profile._step];
+      appendChatMessage("ai", nextStep.q);
+      renderQuickChips(nextStep.options);
+      return;
+    } else {
+      delete state.profile._step;
+      buildLocalPlanAndDiet(state.profile);
+      renderQuickChips(null);
+      appendChatMessage(
+        "ai",
+        `Gotowe! Twój plan (${state.plan.days.length} dni) i dieta (${state.diet.targetKcal} kcal, woda ${(state.diet.targetWaterMl / 1000).toFixed(1)} L) są już zapisane w kafelkach TRENING i DIETA poniżej.\n\nMożesz teraz klikać szybkie akcje albo pisać do mnie (np. "wypiłem 500 ml wody", "zjadłem 600 kcal", "spałem 8 godzin").`
+      );
+      return;
+    }
+  }
+
+  const lower = text.toLowerCase();
+  if (lower.includes("wod")) {
+    const mlMatch = lower.match(/(\d+)/);
+    const ml = mlMatch ? (Number(mlMatch[1]) < 10 ? Number(mlMatch[1]) * 1000 : Number(mlMatch[1])) : 500;
+    applyAgentStateUpdate({ logAdd: { waterMl: ml, note: `Wypito ${ml} ml wody` } });
+    appendChatMessage("ai", `Zapisano +${ml} ml wody. Pierścień nawodnienia zaktualizowany!`);
+    return;
+  }
+  if (lower.includes("sen") || lower.includes("spał")) {
+    const hMatch = lower.match(/(\d+(?:[.,]\d+)?)/);
+    const hrs = hMatch ? parseFloat(hMatch[1].replace(",", ".")) : 8;
+    applyAgentStateUpdate({ logAdd: { sleepHours: hrs, note: `Sen: ${hrs} h` } });
+    appendChatMessage("ai", `Zapisano ${hrs} h snu. Pierścień regeneracji zaktualizowany!`);
+    return;
+  }
+  if (lower.includes("kcal") || lower.includes("zjadł")) {
+    const kMatch = lower.match(/(\d+)/);
+    if (kMatch && Number(kMatch[1]) > 50) {
+      const kc = Number(kMatch[1]);
+      applyAgentStateUpdate({ logAdd: { kcal: kc, note: `Posiłek: ${kc} kcal` } });
+      appendChatMessage("ai", `Dodałem +${kc} kcal do dzisiejszego bilansu.`);
+      return;
+    }
+  }
+  if (lower.includes("trening dzisiaj") && state.plan && state.plan.days && state.plan.days.length > 0) {
+    document.querySelector('[data-panel="panel-training"]').click();
+    window.startLiveSession(0);
+    appendChatMessage("ai", "Uruchomiłem Live Sesję poniżej — zaliczaj kolejne serie i odliczaj przerwy!");
+    return;
+  }
+
   const win = document.getElementById("ai-chat-window");
   const loadingDiv = document.createElement("div");
   loadingDiv.className = "msg msg-ai";
   loadingDiv.id = "ai-typing-indicator";
-  loadingDiv.textContent = "Agent FORMIX AI analizuje...";
+  loadingDiv.textContent = "Trener AI pisze...";
   win.appendChild(loadingDiv);
   win.scrollTop = win.scrollHeight;
 
@@ -291,57 +414,27 @@ async function handleUserSend(customText = null) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action: "chat_max",
-        code: state.vipCode,
-        deviceId: state.deviceId,
-        message: text,
-        chatHistory: state.chatHistory.slice(-10),
-        userState: {
-          profile: state.profile,
-          plan: state.plan,
-          diet: state.diet,
-          logs: state.logs
-        },
-        databases: {
-          exercises: (DB.exercises || []).slice(0, 45).map((e) => ({
-            id: e.id,
-            name: e.name,
-            muscle: e.muscle || e.category,
-            equipment: e.equipment
-          })),
-          products: (DB.products || []).map((p) => ({
-            id: p.id,
-            name: p.name,
-            kcal: p.kcal,
-            protein: p.protein,
-            fat: p.fat,
-            carbs: p.carbs
-          }))
-        }
+        mode: "czat",
+        pytanie: text,
+        historia: state.chatHistory.slice(-6).map((m) => ({ role: m.role === "user" ? "user" : "ai", text: m.text })),
+        profil: state.profile ? {
+          wiek: state.profile.age,
+          waga: state.profile.weight,
+          wzrost: state.profile.height,
+          cel: state.profile.goal,
+          kcal: state.diet ? state.diet.targetKcal : 2200
+        } : null
       })
     });
-
     const data = await res.json();
     const indicator = document.getElementById("ai-typing-indicator");
     if (indicator) indicator.remove();
 
-    if (data.reply) {
-      appendChatMessage("ai", data.reply);
-    }
-
-    if (Array.isArray(data.quickReplies) && data.quickReplies.length > 0) {
-      renderQuickChips(data.quickReplies);
-    } else {
-      renderQuickChips(null);
-    }
-
-    if (data.stateUpdate) {
-      applyAgentStateUpdate(data.stateUpdate);
-    }
+    appendChatMessage("ai", data.reply || data.error || "Gotowe!");
   } catch (err) {
     const indicator = document.getElementById("ai-typing-indicator");
     if (indicator) indicator.remove();
-    appendChatMessage("ai", "Błąd połączenia: " + (err && err.message ? err.message : String(err)));
+    appendChatMessage("ai", "Błąd połączenia z trenerem AI. Spróbuj ponownie.");
   }
 }
 
