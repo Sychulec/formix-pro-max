@@ -125,40 +125,34 @@
     .theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #fff; cursor: pointer; box-shadow: 0 0 8px #000; }
 
     /* KARTA AGENTA AI Z WYSTAJĄCYM ROBOTEM */
-    .ai-card {
+        .ai-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(16, 22, 18, 0.96), rgba(8, 11, 14, 0.98));
+      background-color: #06090d;
+      background-image: url('agent-avatar.png');
+      background-size: cover;
+      background-position: left center;
       border: 1.5px solid var(--neon);
-      box-shadow: 0 0 22px var(--neon-glow);
+      box-shadow: 0 6px 26px var(--neon-glow);
       border-radius: 18px;
-      padding: 12px 12px 12px;
+      padding: 12px;
       margin-bottom: 12px;
+      overflow: hidden;
     }
-    .ai-top { display: flex; align-items: flex-end; min-height: 98px; margin-bottom: 10px; }
-    .ai-avatar-pop {
-      position: absolute;
-      left: -4px;
-      top: -26px;
-      width: 132px;
-      height: 138px;
-      object-fit: contain;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
-      z-index: 3;
-    }
+    .ai-top { display: flex; align-items: center; min-height: 92px; margin-bottom: 10px; }
     .ai-bubble {
-      margin-left: 118px;
+      margin-left: 34%;
       flex: 1;
-      background: rgba(10, 14, 18, 0.9);
+      background: rgba(5, 8, 12, 0.86);
+      backdrop-filter: blur(4px);
       border: 1px solid var(--neon-border);
       border-radius: 14px;
       padding: 9px 11px;
       font-size: 12px;
       line-height: 1.4;
       color: #f8fafc;
-      position: relative;
-      z-index: 2;
     }
+
+
     .ai-input-bar { display: flex; gap: 8px; align-items: center; position: relative; z-index: 4; }
     .ai-input-bar input {
       margin-top: 0; border-radius: 22px; padding: 9px 14px; font-size: 12.5px;
@@ -373,8 +367,7 @@
         <div id="t-i" class="hero-id-bar">Ładowanie statusu...</div>
       </div>
 
-      <div class="ai-card">
-        <img src="img/agent-avatar.png" alt="FORMIX AI" class="ai-avatar-pop" />
+      <div class="ai-card",, >
         <div class="ai-top">
           <div class="ai-bubble" id="ai-live-bubble">
             <b class="grn">FORMIX AI:</b> Gotowy! Dotknij kafelek poniżej, aby wejść w trening, dietę, technikę lub postępy.
