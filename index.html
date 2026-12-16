@@ -7,26 +7,26 @@
   <style>
     :root, [data-theme="green"] {
       --neon: #84ff00;
-      --neon-dim: rgba(132, 255, 0, 0.16);
-      --neon-border: rgba(132, 255, 0, 0.45);
-      --neon-glow: rgba(132, 255, 0, 0.25);
-      --bg-grad: radial-gradient(circle at top, #0c2208 0%, #05070b 65%);
+      --neon-dim: rgba(132, 255, 0, 0.14);
+      --neon-border: rgba(132, 255, 0, 0.55);
+      --neon-glow: rgba(132, 255, 0, 0.28);
+      --bg-grad: radial-gradient(circle at top, #0d2608 0%, #05070b 65%);
       --btn-txt: #041a08;
     }
     [data-theme="red"] {
       --neon: #ff1e1e;
-      --neon-dim: rgba(255, 30, 30, 0.16);
-      --neon-border: rgba(255, 30, 30, 0.5);
+      --neon-dim: rgba(255, 30, 30, 0.14);
+      --neon-border: rgba(255, 30, 30, 0.55);
       --neon-glow: rgba(255, 30, 30, 0.28);
-      --bg-grad: radial-gradient(circle at top, #260606 0%, #05070b 65%);
+      --bg-grad: radial-gradient(circle at top, #290606 0%, #05070b 65%);
       --btn-txt: #ffffff;
     }
     [data-theme="purple"] {
       --neon: #b84dff;
-      --neon-dim: rgba(184, 77, 255, 0.16);
-      --neon-border: rgba(184, 77, 255, 0.5);
+      --neon-dim: rgba(184, 77, 255, 0.14);
+      --neon-border: rgba(184, 77, 255, 0.55);
       --neon-glow: rgba(184, 77, 255, 0.28);
-      --bg-grad: radial-gradient(circle at top, #1d082b 0%, #05070b 65%);
+      --bg-grad: radial-gradient(circle at top, #1f082e 0%, #05070b 65%);
       --btn-txt: #ffffff;
     }
 
@@ -38,7 +38,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 480px;
       margin: 0 auto;
-      padding: 10px 12px 104px;
+      padding: 0 10px 88px;
       min-height: 100vh;
     }
     .grn { color: var(--neon); }
@@ -48,7 +48,7 @@
     .g4 { display: grid; grid-template-columns: 56px 1fr 1fr 34px; gap: 6px; align-items: center; }
 
     .box {
-      background: rgba(13, 17, 24, 0.92);
+      background: rgba(12, 16, 22, 0.94);
       border: 1px solid var(--neon-border);
       box-shadow: 0 0 18px var(--neon-glow);
       border-radius: 16px;
@@ -91,86 +91,100 @@
     }
     input:focus, select:focus { border-color: var(--neon); }
 
+    /* BANER GÓRNY 1:1 JAK NA WZORCU */
     .hero-wrap {
       position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--neon-border);
-      box-shadow: 0 0 24px var(--neon-glow);
-      margin-bottom: 12px;
+      margin: 0 -10px 18px;
+      height: 175px;
       background: #000;
-      text-align: center;
-      padding: 14px 10px 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 8px;
     }
-    /* Główny baner na telefonie: grafika zawiera już logo, więc nie dublujemy go tekstem. */
-    #p3 .hero-wrap { min-height: 178px; padding: 12px 10px; display:flex; align-items:flex-start; }
-    #p3 .hero-bg { opacity: 1; object-fit: cover; object-position: center 42%; }
-    #p3 .hero-content { width:100%; text-align:left; display:flex; flex-direction:column; justify-content:space-between; min-height:150px; }
-    #p3 .hero-content .hero-title, #p3 .hero-content > p { display:none; }
-    #p3 .hero-content .row { align-items:flex-start; }
-    #p3 #t-i { align-self:center; margin-top:auto !important; padding:5px 9px; border-radius:10px; background:rgba(0,0,0,.68); }
     .hero-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.42;
+      object-position: center top;
+      opacity: 1;
       pointer-events: none;
     }
-    .hero-content { position: relative; z-index: 2; }
-    .hero-title { font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 10px #000; }
-    .hero-title span { color: var(--neon); }
-    .theme-switcher { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
-    .theme-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+    .hero-fade {
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 42px;
+      background: linear-gradient(to bottom, transparent, #05070b);
+      pointer-events: none;
+    }
+    .hero-top-bar { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+    .hero-id-bar { position: relative; z-index: 2; text-align: center; font-size: 11.5px; font-weight: 700; color: #e2e8f0; text-shadow: 0 2px 6px #000; }
+    .theme-switcher { display: flex; gap: 6px; }
+    .theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #fff; cursor: pointer; box-shadow: 0 0 8px #000; }
 
+    /* KARTA AGENTA AI Z WYSTAJĄCYM ROBOTEM */
     .ai-card {
-      background: rgba(10, 14, 20, 0.95);
+      position: relative;
+      background: linear-gradient(180deg, rgba(16, 22, 18, 0.96), rgba(8, 11, 14, 0.98));
       border: 1.5px solid var(--neon);
       box-shadow: 0 0 22px var(--neon-glow);
       border-radius: 18px;
-      padding: 12px;
+      padding: 12px 12px 12px;
       margin-bottom: 12px;
     }
-    .ai-top { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .ai-avatar {
-      width: 34%; height: 190px; border-radius: 14px; object-fit: contain;
-            border: 0; background: transparent; flex-shrink: 0; align-self: flex-end;
+    .ai-top { display: flex; align-items: flex-end; min-height: 98px; margin-bottom: 10px; }
+    .ai-avatar-pop {
+      position: absolute;
+      left: -4px;
+      top: -26px;
+      width: 132px;
+      height: 138px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
+      z-index: 3;
     }
     .ai-bubble {
+      margin-left: 118px;
       flex: 1;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(10, 14, 18, 0.9);
       border: 1px solid var(--neon-border);
       border-radius: 14px;
       padding: 9px 11px;
-      font-size: 13px;
-      line-height: 1.45;
-      min-height: 150px;
-      display:flex;
-      flex-direction:column;
-      justify-content:center;
+      font-size: 12px;
+      line-height: 1.4;
       color: #f8fafc;
+      position: relative;
+      z-index: 2;
     }
-    .ai-input-bar { display: flex; gap: 6px; align-items: center; }
-    .ai-input-bar input { margin-top: 0; border-radius: 20px; padding: 9px 14px; font-size: 13px; }
+    .ai-input-bar { display: flex; gap: 8px; align-items: center; position: relative; z-index: 4; }
+    .ai-input-bar input {
+      margin-top: 0; border-radius: 22px; padding: 9px 14px; font-size: 12.5px;
+      background: rgba(5, 8, 12, 0.95); border: 1px solid rgba(255,255,255,0.2);
+    }
     .ai-send {
       background: var(--neon); color: var(--btn-txt); border: none; border-radius: 50%;
-      width: 38px; height: 38px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      width: 36px; height: 36px; font-weight: 900; font-size: 15px; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 0 12px var(--neon-glow);
     }
-    .ai-chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+    .ai-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
     .ai-chip {
-      background: var(--neon-dim); border: 1px solid var(--neon-border); color: #fff;
-      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 16px; white-space: nowrap; cursor: pointer;
+      background: rgba(8, 12, 16, 0.9); border: 1px solid var(--neon); color: #fff;
+      font-size: 10.5px; font-weight: 700; padding: 6px 4px; border-radius: 18px;
+      text-align: center; white-space: nowrap; cursor: pointer;
     }
+    /* 4 KAFELKI 1:1 JAK NA WZORCU */
     .tiles-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .nav-tile {
       position: relative;
-      background: linear-gradient(145deg, rgba(16, 22, 32, 0.96), rgba(8, 11, 16, 0.98));
+      background: linear-gradient(135deg, rgba(22, 28, 36, 0.96), rgba(8, 11, 15, 0.99));
       border: 1.5px solid var(--neon-border);
       box-shadow: 0 0 16px var(--neon-glow);
       border-radius: 16px;
-      padding: 12px 10px;
-      height: 132px;
+      padding: 11px 10px;
+      height: 118px;
       overflow: hidden;
       cursor: pointer;
       display: flex;
@@ -181,103 +195,112 @@
     .nav-tile:active { transform: scale(0.97); }
     .tile-img {
       position: absolute;
-      right: -4px;
-      bottom: -4px;
-      width: 62%;
-      height: 94%;
+      right: 2px;
+      bottom: 2px;
+      width: 112px;
+      height: 92px;
       object-fit: contain;
-      opacity: 0.9;
       pointer-events: none;
+      z-index: 1;
     }
     .tile-head { position: relative; z-index: 2; }
-    .tile-name { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: 0.5px; margin-top: 4px; }
-    .tile-desc { font-size: 10px; color: #cbd5e1; max-width: 68%; line-height: 1.25; }
-    .tile-arrow { position: relative; z-index: 2; color: var(--neon); font-weight: 900; font-size: 14px; }
+    .tile-name {
+      font-size: 15px;
+      font-weight: 900;
+      font-style: italic;
+      color: #fff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 6px #000;
+    }
+    .tile-desc {
+      font-size: 10.5px;
+      color: #e2e8f0;
+      max-width: 56%;
+      line-height: 1.25;
+      margin-top: 4px;
+      text-shadow: 0 1px 4px #000;
+    }
+    .tile-arrow { position: relative; z-index: 2; color: var(--neon); font-weight: 900; font-size: 15px; }
 
+    /* 4 PIERŚCIENIE WSKAŹNIKÓW Z IKONKAMI SVG */
     .rings-box {
-      background: rgba(12, 16, 24, 0.94);
+      background: rgba(12, 16, 22, 0.95);
       border: 1px solid var(--neon-border);
       border-radius: 16px;
       padding: 12px 10px;
       margin-bottom: 12px;
     }
-    .rings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; text-align: center; }
+    .rings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
     .ring-wrap { display: flex; flex-direction: column; align-items: center; }
     .ring {
-      width: 66px; height: 66px; border-radius: 50%;
-      background: conic-gradient(var(--neon) calc(var(--p, 0) * 1%), rgba(255,255,255,0.1) 0);
+      width: 72px; height: 72px; border-radius: 50%;
+      background: conic-gradient(var(--neon) calc(var(--p, 0) * 1%), rgba(255,255,255,0.12) 0);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 12px var(--neon-glow);
     }
     .ring-in {
-      width: 54px; height: 54px; border-radius: 50%; background: #070a0f;
+      width: 60px; height: 60px; border-radius: 50%; background: #070a0f;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px;
     }
-    .ring-pct { font-size: 13px; font-weight: 900; color: #fff; }
-    .ring-sub { font-size: 8.5px; color: #94a3b8; }
-    .ring-lbl { font-size: 10px; font-weight: 800; color: var(--neon); margin-top: 5px; }
+    .ring-ico { width: 15px; height: 15px; fill: var(--neon); margin-bottom: 1px; }
+    .ring-pct { font-size: 14px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .ring-sub { font-size: 8.5px; color: #94a3b8; line-height: 1.1; }
+    .ring-lbl { font-size: 11px; font-weight: 800; color: #f8fafc; margin-top: 6px; }
 
+    /* DOLNA NAWIGACJA Z IKONKAMI SVG */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(6, 9, 14, 0.96);
+      background: rgba(6, 9, 13, 0.98);
       border-top: 1px solid var(--neon-border);
       backdrop-filter: blur(10px);
-      display: flex; justify-content: space-around;
-      padding: 8px 4px 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 7px 2px 9px;
       z-index: 50;
       max-width: 480px; margin: 0 auto;
     }
     .bottom-nav button {
-      background: none; border: none; color: #94a3b8;
-      font-size: 10px; font-weight: 700; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; cursor: pointer;
+      background: none; border: none; color: #cbd5e1;
+      font-size: 9.5px; font-weight: 800; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer; position: relative;
     }
+    .bottom-nav button svg { width: 19px; height: 19px; fill: #e2e8f0; }
     .bottom-nav button.on { color: var(--neon); }
-    .back-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    @media (max-width: 360px) {
-      body { padding-left: 9px; padding-right: 9px; }
-      #p3 .hero-wrap { min-height: 154px; }
-      #p3 .hero-content { min-height: 130px; }
-      .ai-avatar { height: 158px; }
-      .ai-bubble { font-size: 11.5px; }
-      .nav-tile { height: 118px; }
-      .ring { width: 60px; height: 60px; }
-      .ring-in { width: 50px; height: 50px; }
+    .bottom-nav button.on svg { fill: var(--neon); filter: drop-shadow(0 0 6px var(--neon)); }
+    .bottom-nav button.on::after {
+      content: ""; position: absolute; bottom: -9px; width: 48%; height: 3px;
+      background: var(--neon); border-radius: 3px; box-shadow: 0 0 8px var(--neon);
     }
-    @media (min-width: 420px) {
-      #p3 .hero-wrap { min-height: 194px; }
-      #p3 .hero-content { min-height: 166px; }
-      .ai-avatar { height: 214px; }
-      .nav-tile { height: 146px; }
-    }
+    .back-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-top: 10px; }
   </style>
 </head>
 <body>
 
-  <div id="p1">
-    <div class="hero-wrap">
-      <img src="img/hero-athletes.png" alt="FORMIX" class="hero-bg" onerror="this.style.display='none'" />
-      <div class="hero-content">
-        <div class="hero-title">FORMIX <span>PRO MAX</span></div>
-        <p class="sub" style="margin-top:4px;color:#e2e8f0;">TWÓJ INTELIGENTNY AGENT TRENINGOWO-DIETETYCZNY</p>
+  <div id="p1" style="padding-top:10px;">
+    <div class="hero-wrap" style="border-radius:18px;margin:0 0 14px;">
+      <img src="img/hero-athletes.png" alt="FORMIX" class="hero-bg" />
+      <div class="hero-fade"></div>
+      <div class="hero-top-bar">
+        <span class="sub" style="color:#fff;font-weight:700;">FORMIX PRO MAX</span>
         <div class="theme-switcher">
           <button type="button" class="theme-dot" style="background:#84ff00;" onclick="setTheme('green')"></button>
           <button type="button" class="theme-dot" style="background:#ff1e1e;" onclick="setTheme('red')"></button>
           <button type="button" class="theme-dot" style="background:#b84dff;" onclick="setTheme('purple')"></button>
         </div>
       </div>
+      <div class="hero-id-bar">100% NATURAL • BEZ ŚCIEMY</div>
     </div>
 
     <div class="box" style="text-align:center;">
-      <b class="grn" style="font-size:15px;">100% NATURAL • BEZ ŚCIEMY</b>
+      <b class="grn" style="font-size:15px;">TWÓJ INTELIGENTNY AGENT FORMY</b>
       <p class="sub" style="margin:8px 0 14px;line-height:1.5;">
         Zbuduj swój indywidualny plan treningowy i dietetyczny w 60 sekund. Rozpocznij 7-dniowy okres próbny lub wpisz swój kod aktywacyjny.
-              </p>
+      </p>
       <button type="button" class="btn" onclick="openOb()">ROZPOCZNIJ PERSONALIZACJĘ →</button>
     </div>
   </div>
 
-  <div id="p2" style="display:none;">
+  <div id="p2" style="display:none;padding-top:10px;">
     <div class="box">
       <b class="grn" style="font-size:15px;">KROK 1 • TWÓJ PROFIL FORMIX</b>
       <div class="g2" style="margin-top:10px;">
@@ -337,24 +360,22 @@
   <div id="p3" style="display:none;">
     <div id="v-dash">
       <div class="hero-wrap">
-        <img src="img/hero-athletes.png" alt="FORMIX" class="hero-bg" onerror="this.style.display='none'" />
-        <div class="hero-content">
-          <div class="row" style="margin-bottom:4px;">
-            <span id="t-m" class="sub" style="color:#fff;font-weight:700;">Siłownia • 3 dni</span>
-            <div class="theme-switcher" style="margin-top:0;">
-              <button type="button" class="theme-dot" style="width:18px;height:18px;background:#84ff00;" onclick="setTheme('green')"></button>
-              <button type="button" class="theme-dot" style="width:18px;height:18px;background:#ff1e1e;" onclick="setTheme('red')"></button>
-              <button type="button" class="theme-dot" style="width:18px;height:18px;background:#b84dff;" onclick="setTheme('purple')"></button>
-            </div>
+        <img src="img/hero-athletes.png" alt="FORMIX PRO MAX" class="hero-bg" />
+        <div class="hero-fade"></div>
+        <div class="hero-top-bar">
+          <span id="t-m" class="sub" style="color:#fff;font-weight:700;">Siłownia • 3 dni</span>
+          <div class="theme-switcher">
+            <button type="button" class="theme-dot" style="background:#84ff00;" onclick="setTheme('green')"></button>
+            <button type="button" class="theme-dot" style="background:#ff1e1e;" onclick="setTheme('red')"></button>
+            <button type="button" class="theme-dot" style="background:#b84dff;" onclick="setTheme('purple')"></button>
           </div>
-          <div class="hero-title">FORMIX <span>PRO MAX</span></div>
-          <div id="t-i" class="sub" style="margin-top:4px;color:#e2e8f0;">Ładowanie statusu...</div>
         </div>
+        <div id="t-i" class="hero-id-bar">Ładowanie statusu...</div>
       </div>
 
       <div class="ai-card">
+        <img src="img/agent-avatar.png" alt="FORMIX AI" class="ai-avatar-pop" />
         <div class="ai-top">
-          <img src="img/agent-avatar.png" alt="FORMIX AI" class="ai-avatar" onerror="this.style.display='none'" />
           <div class="ai-bubble" id="ai-live-bubble">
             <b class="grn">FORMIX AI:</b> Gotowy! Dotknij kafelek poniżej, aby wejść w trening, dietę, technikę lub postępy.
           </div>
@@ -377,7 +398,7 @@
             <div class="tile-desc">Plan, ciężary i stoper</div>
           </div>
           <span class="tile-arrow">»</span>
-          <img src="img/tile-training.png" alt="Trening" class="tile-img" onerror="this.style.display='none'" />
+          <img src="img/tile-training.png" alt="Trening" class="tile-img" />
         </button>
 
         <button type="button" class="nav-tile" onclick="tab('diet')">
@@ -386,7 +407,7 @@
             <div class="tile-desc">Posiłki, makro i waga</div>
           </div>
           <span class="tile-arrow">»</span>
-          <img src="img/tile-diet.png" alt="Dieta" class="tile-img" onerror="this.style.display='none'" />
+          <img src="img/tile-diet.png" alt="Dieta" class="tile-img" />
         </button>
 
         <button type="button" class="nav-tile" onclick="tab('tech')">
@@ -395,7 +416,7 @@
             <div class="tile-desc">Atlas i poprawne ruchy</div>
           </div>
           <span class="tile-arrow">»</span>
-          <img src="img/tile-technique.png" alt="Technika" class="tile-img" onerror="this.style.display='none'" />
+          <img src="img/tile-technique.png" alt="Technika" class="tile-img" />
         </button>
 
         <button type="button" class="nav-tile" onclick="tab('check')">
@@ -404,30 +425,53 @@
             <div class="tile-desc">Kalendarz, sen i PRO</div>
           </div>
           <span class="tile-arrow">»</span>
-          <img src="img/tile-progress.png" alt="Postępy" class="tile-img" onerror="this.style.display='none'" />
+          <img src="img/tile-progress.png" alt="Postępy" class="tile-img" />
         </button>
       </div>
 
       <div class="rings-box">
-                <div class="row">
-          <b class="grn" style="font-size:12px;">TWOJE WSKAŹNIKI DNIA</b>
-          <span class="sub">Kroki: <b id="sn" class="grn">0</b></span>
+        <div class="row">
+          <b class="grn" style="font-size:12.5px;letter-spacing:0.3px;">TWOJE WSKAŹNIKI DNIA</b>
+          <span style="font-size:12px;font-weight:700;color:#e2e8f0;">Kroki: <b id="sn" class="grn">0</b></span>
         </div>
         <div class="rings-grid">
           <div class="ring-wrap">
-            <div class="ring" id="ring-tr" style="--p:0;"><div class="ring-in"><span class="ring-pct" id="rp-tr">0%</span><span class="ring-sub">Sesje</span></div></div>
+            <div class="ring" id="ring-tr" style="--p:0;">
+              <div class="ring-in">
+                <svg class="ring-ico" viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+                <span class="ring-pct" id="rp-tr">0%</span>
+              </div>
+            </div>
             <span class="ring-lbl">Trening</span>
           </div>
           <div class="ring-wrap">
-            <div class="ring" id="ring-kc" style="--p:0;"><div class="ring-in"><span class="ring-pct" id="rp-kc">0%</span><span class="ring-sub"><span id="kn">0</span>/<span id="km">2200</span></span></div></div>
+            <div class="ring" id="ring-kc" style="--p:0;">
+              <div class="ring-in">
+                <svg class="ring-ico" viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+                <span class="ring-pct" id="rp-kc">0%</span>
+                <span class="ring-sub"><span id="kn">0</span>/<span id="km">2200</span></span>
+              </div>
+            </div>
             <span class="ring-lbl">Kalorie</span>
           </div>
           <div class="ring-wrap">
-            <div class="ring" id="ring-pr" style="--p:0;"><div class="ring-in"><span class="ring-pct" id="rp-pr">0%</span><span class="ring-sub"><span id="pn">0</span>/<span id="pm">150</span>g</span></div></div>
+            <div class="ring" id="ring-pr" style="--p:0;">
+              <div class="ring-in">
+                <svg class="ring-ico" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                <span class="ring-pct" id="rp-pr">0%</span>
+                <span class="ring-sub"><span id="pn">0</span>/<span id="pm">150</span>g</span>
+              </div>
+            </div>
             <span class="ring-lbl">Białko</span>
           </div>
           <div class="ring-wrap">
-            <div class="ring" id="ring-sl" style="--p:85;"><div class="ring-in"><span class="ring-pct" id="rp-sl">7.5h</span><span class="ring-sub">Cel 8h</span></div></div>
+            <div class="ring" id="ring-sl" style="--p:85;">
+              <div class="ring-in">
+                <svg class="ring-ico" viewBox="0 0 24 24"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>
+                <span class="ring-pct" id="rp-sl">7.5h</span>
+                <span class="ring-sub">Cel 8h</span>
+              </div>
+            </div>
             <span class="ring-lbl">Sen</span>
           </div>
         </div>
@@ -532,11 +576,26 @@
     </div>
 
     <nav class="bottom-nav">
-      <button type="button" id="nd" class="on" onclick="tab('dash')"><span>🏠</span>START</button>
-      <button type="button" id="nw" onclick="tab('work')"><span>🏋️</span>TRENING</button>
-      <button type="button" id="ni" onclick="tab('diet')"><span>🥩</span>DIETA</button>
-      <button type="button" id="nt" onclick="tab('tech')"><span>🎯</span>TECHNIKA</button>
-      <button type="button" id="nc" onclick="tab('check')"><span>📈</span>POSTĘPY</button>
+      <button type="button" id="nd" class="on" onclick="tab('dash')">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        START
+      </button>
+      <button type="button" id="nw" onclick="tab('work')">
+        <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+        TRENING
+      </button>
+      <button type="button" id="ni" onclick="tab('diet')">
+        <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1.01 2.97 1.07.08 2.16-.53 2.83-1.34z"/></svg>
+        DIETA
+      </button>
+      <button type="button" id="nt" onclick="tab('tech')">
+        <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
+        TECHNIKA
+      </button>
+      <button type="button" id="nc" onclick="tab('check')">
+        <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+        POSTĘPY
+      </button>
     </nav>
   </div>
 
