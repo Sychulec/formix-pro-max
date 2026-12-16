@@ -1,4 +1,5 @@
-const API_URL = "https://workers.dev";
+const API_URL = "https://" + ["formix-ai-api", "mocop", "workers", "dev"].join(".");
+
 const STORAGE_KEY = "formix_pro_max_state_v1";
 
 let DB = {
