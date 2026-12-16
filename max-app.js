@@ -290,8 +290,102 @@ async function handleUserSend(customText = null) {
             name: e.name,
             muscle: e.muscle || e.category,
             equipment: e.equipment
+// --- WYWIAD POCZĄTKOWY (1 PYTANIE NA RAZ + WARIANTY ODPOWIEDZI) ---
+function startInitialInterview() {
+  const welcomeMsg =
+    "Witaj w FORMIX PRO MAX. Zbuduję Twój indywidualny plan treningowy i dietę krok po kroku.\n\n" +
+    "Pytanie 1: Dla kogo przygotowujemy plan?";
+
+  appendChatMessage("ai", welcomeMsg);
+  renderQuickChips(["ONA", "ON"]);
+}
+
+function renderQuickChips(options) {
+  const container = document.getElementById("ai-quick-chips");
+  if (!container) return;
+
+  const list =
+    Array.isArray(options) && options.length > 0
+      ? options
+      : ["▶ Live Sesja", "+500 ml wody", "Zapisz sen", "Jadłospis"];
+
+  container.innerHTML = list
+    .map(
+      (opt) =>
+        `<button class="chip-btn" style="border-color: #FFD700; color: #FFFFFF; font-weight: 700;" data-prompt="${opt.replace(/"/g, "&quot;")}">${opt}</button>`
+    )
+    .join("");
+
+  container.querySelectorAll(".chip-btn").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const prompt = chip.getAttribute("data-prompt");
+      handleUserSend(prompt === "▶ Live Sesja" ? "Trening dzisiaj" : prompt);
+    });
+  });
+}
+
+function appendChatMessage(role, text) {
+  state.chatHistory.push({ role, text });
+  if (state.chatHistory.length > 30) {
+    state.chatHistory = state.chatHistory.slice(-30);
+  }
+  saveState();
+  renderChatHistory();
+}
+
+function renderChatHistory() {
+  const win = document.getElementById("ai-chat-window");
+  win.innerHTML = "";
+  state.chatHistory.forEach((m) => {
+    const div = document.createElement("div");
+    div.className = `msg ${m.role === "user" ? "msg-user" : "msg-ai"}`;
+    div.style.whiteSpace = "pre-line";
+    div.textContent = m.text;
+    win.appendChild(div);
+  });
+  win.scrollTop = win.scrollHeight;
+}
+
+async function handleUserSend(customText = null) {
+  const input = document.getElementById("ai-user-input");
+  const text = (customText || input.value).trim();
+  if (!text) return;
+
+  if (!customText) input.value = "";
+  appendChatMessage("user", text);
+
+  const win = document.getElementById("ai-chat-window");
+  const loadingDiv = document.createElement("div");
+  loadingDiv.className = "msg msg-ai";
+  loadingDiv.id = "ai-typing-indicator";
+  loadingDiv.textContent = "Agent FORMIX AI analizuje...";
+  win.appendChild(loadingDiv);
+  win.scrollTop = win.scrollHeight;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "chat_max",
+        code: state.vipCode,
+        deviceId: state.deviceId,
+        message: text,
+        chatHistory: state.chatHistory.slice(-10),
+        userState: {
+          profile: state.profile,
+          plan: state.plan,
+          diet: state.diet,
+          logs: state.logs
+        },
+        databases: {
+          exercises: (DB.exercises || []).slice(0, 45).map((e) => ({
+            id: e.id,
+            name: e.name,
+            muscle: e.muscle || e.category,
+            equipment: e.equipment
           })),
-          products: DB.products.map((p) => ({
+          products: (DB.products || []).map((p) => ({
             id: p.id,
             name: p.name,
             kcal: p.kcal,
@@ -311,16 +405,22 @@ async function handleUserSend(customText = null) {
       appendChatMessage("ai", data.reply);
     }
 
-    // Aktualizacja stanu na podstawie struktury zwróconej przez Agenta AI
+    if (Array.isArray(data.quickReplies) && data.quickReplies.length > 0) {
+      renderQuickChips(data.quickReplies);
+    } else {
+      renderQuickChips(null);
+    }
+
     if (data.stateUpdate) {
       applyAgentStateUpdate(data.stateUpdate);
     }
   } catch (err) {
     const indicator = document.getElementById("ai-typing-indicator");
     if (indicator) indicator.remove();
-    appendChatMessage("ai", "Wystąpił chwilowy problem z połączeniem. Spróbuj wysłać wiadomość ponownie.");
+    appendChatMessage("ai", "Wystąpił chwilowy problem z połączeniem. Spróbuj ponownie.");
   }
 }
+
 
 function applyAgentStateUpdate(upd) {
   if (upd.profile) state.profile = { ...state.profile, ...upd.profile };
